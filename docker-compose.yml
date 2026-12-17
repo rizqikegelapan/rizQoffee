@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kopi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
+      POSTGRES_DB: kopipos
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U kopi -d kopipos"]
+      interval: 3s
+      retries: 15
+
+  api:
+    build: ./api
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?isi ADMIN_USERNAME di file .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?isi ADMIN_PASSWORD di file .env}
+      ADMIN_PIN: ${ADMIN_PIN:?isi ADMIN_PIN di file .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

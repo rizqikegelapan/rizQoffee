@@ -1,0 +1,4 @@
+# Pastikan skrip shell tetap LF agar bisa dijalankan di container (juga setelah clone di Windows)
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
